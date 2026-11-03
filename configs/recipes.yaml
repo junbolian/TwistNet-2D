@@ -1,0 +1,15 @@
+# The six recipes of the tuning grid.
+# Shared by every recipe (train.py defaults): 200 epochs, batch 64, 10-epoch linear warmup from
+# 0.1 x lr, cosine decay to min_lr, AMP, gradient clipping 1.0, RandomResizedCrop (0.2-1.0,
+# bicubic), horizontal flip, RandAugment (n=2, m=9), mixup 0.8 / CutMix 1.0, label smoothing 0.1.
+# SGD: Nesterov momentum 0.9, weight decay on all parameters.
+# AdamW: betas (0.9, 0.999); no weight decay on normalization weights, biases, scalars,
+# per-channel scales, position embeddings and relative-position bias tables.
+# drop_path is the stochastic depth rate (timm RepViT-M1.5 does not accept it and runs without).
+
+sgd_lr0.025:    {optimizer: sgd,   lr: 0.025,   weight_decay: 1.0e-4, drop_path: 0.0, min_lr: 1.0e-5}
+sgd_lr0.05:     {optimizer: sgd,   lr: 0.05,    weight_decay: 1.0e-4, drop_path: 0.0, min_lr: 1.0e-5}
+sgd_lr0.1:      {optimizer: sgd,   lr: 0.1,     weight_decay: 1.0e-4, drop_path: 0.0, min_lr: 1.0e-5}
+adamw_lr2.5e-4: {optimizer: adamw, lr: 2.5e-4,  weight_decay: 0.05,   drop_path: 0.1, min_lr: 1.0e-6}
+adamw_lr5e-4:   {optimizer: adamw, lr: 5.0e-4,  weight_decay: 0.05,   drop_path: 0.1, min_lr: 1.0e-6}
+adamw_lr1e-3:   {optimizer: adamw, lr: 1.0e-3,  weight_decay: 0.05,   drop_path: 0.1, min_lr: 1.0e-6}
