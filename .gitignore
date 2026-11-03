@@ -1,29 +1,17 @@
-# Data
+# Data and training outputs
 data/
-
-# Training outputs
 runs/
-
-# Model weights
-*.pth
 *.pt
-
-# Generated outputs
-figures/
-vis/
-tables/
+*.pth
 
 # Python
 __pycache__/
 *.pyc
 *.egg-info/
 
-# System files
+# System and editor files
 .DS_Store
 Thumbs.db
 nul
-
-# IDE / tools
-.claude/
 .vscode/
 *.swp
