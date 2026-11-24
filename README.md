@@ -16,7 +16,7 @@ TwistNet-2D adds a gated local channel-interaction branch to the residual blocks
 
 Eight architectures are trained from scratch, each tuned on every benchmark over the same six SGD and AdamW recipes, with selection on validation data. TwistNet-18 attains the best average rank over DTD, FMD, CUB-200, and Flowers-102. Its mean accuracy matches that of the strongest baseline, FastViT-SA12, and exceeds that of the other four parameter-matched baselines by 3.5 to 10.7 points. Matched controls identify two sources of this accuracy. Starting all batch-normalization scales at one, instead of the zero initialization of the timm residual networks, raises ResNet-18 by 3.2 points on CUB-200 under an identical recipe. The branch adds a gain on every benchmark, and a joint initialization of its kernels and projection raises this gain to 2.2 points on Flowers-102. An additive pairing with the same parameters reaches the accuracy of the multiplicative one.
 
-Tag `v2.0` of this repository holds the code, configurations, partitions and per-run results for the paper; every number in the paper's tables is regenerated from the per-run results by `scripts/make_tables.py`.
+Tag `v2.1` of this repository holds the code, configurations, partitions and per-run results for the paper; every number in the paper's tables is regenerated from the per-run results by `scripts/make_tables.py`, and the confidence intervals and Figs. 4 and 5 by `scripts/paired_stats.py` and `scripts/make_figures.py`.
 
 ## Results
 
