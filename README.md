@@ -43,7 +43,7 @@ Parameters for 47 classes. FLOPs at 224x224 (`python compute_flops.py`): TwistNe
   <img src="assets/paired_differences.png" width="800">
 </p>
 
-Each gray point is one run: the test accuracy of TwistNet-18 minus that of the baseline trained on the same partition with the same seed. Diamonds mark the mean difference.
+Each gray point is one run: the test accuracy of TwistNet-18 minus that of the baseline trained on the same partition with the same seed. Diamonds mark the mean difference. Horizontal bars show 95% confidence intervals.
 
 ### Selected recipes
 
@@ -77,7 +77,7 @@ Each variant changes one component of TwistNet-18 and is trained with TwistNet-1
   <img src="assets/component_differences.png" width="800">
 </p>
 
-Each gray point is one run: the test accuracy of the variant minus that of TwistNet-18 on the same partition with the same seed.
+Each gray point is one run: the test accuracy of the variant minus that of TwistNet-18 on the same partition with the same seed. Horizontal bars show 95% confidence intervals.
 
 | Variant | Model name |
 |---|---|
