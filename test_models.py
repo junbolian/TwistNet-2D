@@ -22,7 +22,8 @@ EXPECTED_PARAMS = {
     "convnext_tiny": 27_856_271, "swin_tiny": 27_555_497,
     "twistnet18_additive": 11_588_963, "twistnet18_mix1x1": 11_599_331,
     "twistnet18_identity": 11_587_683, "twistnet18_frozenshift": 11_588_963,
-    "twistnet18_directional": 11_588_963, "twistnet18_noais": 11_526_131,
+    "twistnet18_directional": 11_588_963, "twistnet18_dirkernel": 11_588_963,
+    "twistnet18_smallproj": 11_588_963, "twistnet18_noais": 11_526_131,
     "twistnet18_nobranch": 11_200_623,
 }
 

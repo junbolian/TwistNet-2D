@@ -10,6 +10,8 @@ All models are trained from scratch.
         twistnet18_identity      no displacement: pairs formed at the same position
         twistnet18_frozenshift   displacement kernel fixed to a one-pixel shift, not trained
         twistnet18_directional   directional kernel initialization and std-0.01 projection
+        twistnet18_dirkernel     directional kernel initialization, default (Kaiming) projection
+        twistnet18_smallproj     default (Kaiming) kernels, std-0.01 projection
         twistnet18_noais         without Adaptive Interaction Selection
         twistnet18_nobranch      without the MH-STCI branch and gate (backbone only)
 
@@ -341,9 +343,13 @@ class TwistNet(nn.Module):
     ResNet-18 layout (7x7 stem, max-pool, widths 64-512, two blocks per stage) with TwistBlocks
     in the stages listed in twist_stages (3 and 4 for TwistNet-18).
 
-    displacement_init = "kaiming"     : every convolution, displacement kernels and projection
-                                        included, uses Kaiming normal (default)
-                      = "directional" : displacement kernels by Eq. 3, projection with std 0.01
+    displacement_init = "kaiming"     : the displacement kernels use Kaiming normal, as every
+                                        other convolution (default)
+                      = "directional" : displacement kernels by Eq. 3
+    proj_init_std     = None          : the MH-STCI projection uses Kaiming normal (default)
+                      = s             : the MH-STCI projection is drawn from N(0, s^2)
+    The directional variant of the paper sets displacement_init="directional" and
+    proj_init_std=0.01 together; the two arguments allow each change to be made alone.
     """
     def __init__(
         self,
@@ -358,6 +364,7 @@ class TwistNet(nn.Module):
         gate_init: float = -2.0,
         displacement_mode: str = "learned",
         displacement_init: str = "kaiming",
+        proj_init_std: float = None,
         pairing: str = "product",
         drop_path_rate: float = 0.0,
     ):
@@ -366,6 +373,7 @@ class TwistNet(nn.Module):
         self.in_ch = base_width
         self.displacement_mode = displacement_mode
         self.displacement_init = displacement_init
+        self.proj_init_std = proj_init_std
         self.pairing = pairing
         n_blocks = sum(layers)
         self._dpr = [drop_path_rate * i / max(n_blocks - 1, 1) for i in range(n_blocks)]
@@ -405,10 +413,10 @@ class TwistNet(nn.Module):
                     m._init_pure_shift()
                 elif self.displacement_init == "directional":
                     m._init_directional_kernel()
-            if isinstance(m, MHSTCI) and self.displacement_init == "directional":
+            if isinstance(m, MHSTCI) and self.proj_init_std is not None:
                 for c in m.proj.modules():
                     if isinstance(c, nn.Conv2d):
-                        nn.init.normal_(c.weight, std=0.01)
+                        nn.init.normal_(c.weight, std=self.proj_init_std)
 
     def _next_dp(self) -> float:
         dp = self._dpr[self._block_idx]
@@ -471,7 +479,9 @@ TWISTNET_VARIANTS = {
     "twistnet18_mix1x1": {"pairing": "mix1x1"},
     "twistnet18_identity": {"use_displacement": False},
     "twistnet18_frozenshift": {"displacement_mode": "frozen_shift"},
-    "twistnet18_directional": {"displacement_init": "directional"},
+    "twistnet18_directional": {"displacement_init": "directional", "proj_init_std": 0.01},
+    "twistnet18_dirkernel": {"displacement_init": "directional"},
+    "twistnet18_smallproj": {"proj_init_std": 0.01},
     "twistnet18_noais": {"use_ais": False},
     "twistnet18_nobranch": {"twist_stages": ()},
 }

@@ -14,13 +14,13 @@
 
 TwistNet-2D adds a gated local channel-interaction branch to the residual blocks of a ResNet. Each of four heads reduces the block activation to eight channels and pairs them, at every position, with a copy filtered by a learnable 3x3 depthwise kernel. Adaptive Interaction Selection (AIS) reweights the concatenated heads according to image content, and a sigmoid gate injects their projection into the residual sum. The branch adds 3.5% parameters and 2% FLOPs to ResNet-18.
 
-Eight architectures are trained from scratch, each tuned on every benchmark over the same six SGD and AdamW recipes, with selection on validation data. TwistNet-18 attains the best average rank over DTD, FMD, CUB-200, and Flowers-102. Its mean accuracy matches that of the strongest baseline, FastViT-SA12, and exceeds that of the other four parameter-matched baselines by 3.5 to 10.7 points. Matched controls identify two sources of this accuracy. Starting all batch-normalization scales at one, instead of the zero initialization of the timm residual networks, raises ResNet-18 by 3.2 points on CUB-200 under an identical recipe. The branch adds a gain on every benchmark, and a joint initialization of its kernels and projection raises this gain to 2.2 points on Flowers-102. An additive pairing with the same parameters reaches the accuracy of the multiplicative one.
+Eight architectures are trained from scratch, each tuned on every benchmark over the same six SGD and AdamW recipes, with selection on validation data. TwistNet-18 attains the best average rank over DTD, FMD, CUB-200, and Flowers-102. It exceeds four of the five parameter-matched baselines by 3.5 to 10.7 points in mean accuracy (Holm-adjusted p < 0.001), and its mean accuracy is equivalent to that of the strongest baseline, FastViT-SA12, within one point (two one-sided tests). Matched controls locate the sources of this accuracy. Starting all batch-normalization scales at one, instead of the zero initialization of the timm residual networks, raises ResNet-18 by 3.2 points on CUB-200 under an identical recipe, and a ResNet-18 with this initialization, tuned on the same grid, ranks third. The branch raises this backbone on every benchmark, by 0.8 points on average, although no single-benchmark gain is statistically significant. An additive pairing is equivalent to the multiplicative one within one point, and the gain of the directional variant on Flowers-102 comes from the small initialization of its projection.
 
-Tag `v2.1` of this repository holds the code, configurations, partitions and per-run results for the paper; every number in the paper's tables is regenerated from the per-run results by `scripts/make_tables.py`, and the confidence intervals and Figs. 4 and 5 by `scripts/paired_stats.py` and `scripts/make_figures.py`.
+Tag `v2.2` of this repository holds the code, configurations, partitions and per-run results for the paper. Every number in the paper's tables is regenerated from the per-run results: the main comparison and the component analysis by `scripts/make_tables.py`, the confidence intervals and Figs. 4 and 5 by `scripts/paired_stats.py` and `scripts/make_figures.py`, and the tuned reference, the initialization variants, the adjusted p-values and the equivalence tests by `scripts/control_stats.py`.
 
 ## Results
 
-All numbers below are generated from [results/runs.csv](results/runs.csv) by `scripts/make_tables.py`; the full output, including the validation accuracy of every recipe and the paired differences of the component analysis, is in [results/tables/tables.md](results/tables/tables.md).
+The numbers below are generated from [results/runs.csv](results/runs.csv) by `scripts/make_tables.py`, whose full output, including the validation accuracy of every recipe and the paired differences of the component analysis, is in [results/tables/tables.md](results/tables/tables.md). The rows of the tuned reference and of the two initialization variants come from [results/runs_controls.csv](results/runs_controls.csv) through `scripts/control_stats.py` ([results/control_stats.json](results/control_stats.json)).
 
 ### Main results
 
@@ -36,6 +36,9 @@ Mean test accuracy (%) ± one standard deviation over 30 runs (DTD) and 15 runs 
 | **TwistNet-18** | 11.59M | 49.1 ± 1.8 | 45.9 ± 3.8 | 65.4 ± 1.0 | 63.3 ± 0.8 | 55.91 | 1.50 |
 | ConvNeXt-Tiny | 27.86M | 33.0 ± 3.6 | 31.0 ± 3.6 | 38.3 ± 1.0 | 45.0 ± 1.1 | 36.81 | 8.00 |
 | Swin-Tiny | 27.56M | 41.8 ± 1.4 | 36.2 ± 2.5 | 42.3 ± 0.9 | 56.3 ± 0.9 | 44.15 | 6.00 |
+| *Reference: ResNet-18 (unit BN)* | 11.20M | 48.5 ± 1.9 | 44.0 ± 4.0 | 64.9 ± 0.6 | 63.1 ± 0.7 | 55.12 | – |
+
+The reference is ResNet-18 with all batch-normalization scales initialized at one (model `twistnet18_nobranch`, the backbone of TwistNet-18), tuned on the same six recipes. It is not ranked; counted as a ninth model, it ranks third (3.00), and TwistNet-18 keeps the best mean rank (1.50). TwistNet-18 exceeds it on all four benchmarks, by 0.79 ± 1.11 points on average; no single-benchmark difference is significant after Holm adjustment.
 
 Parameters for 47 classes. FLOPs at 224x224 (`python compute_flops.py`): TwistNet-18 1.85G, ResNet-18 1.82G.
 
@@ -57,6 +60,9 @@ Each gray point is one run: the test accuracy of TwistNet-18 minus that of the b
 | TwistNet-18 | AdamW, 1e-3 | AdamW, 5e-4 | SGD, 0.1 | SGD, 0.1 |
 | ConvNeXt-Tiny | AdamW, 5e-4 | AdamW, 2.5e-4 | AdamW, 2.5e-4 | AdamW, 5e-4 |
 | Swin-Tiny | AdamW, 2.5e-4 | SGD, 0.025 | AdamW, 2.5e-4 | AdamW, 2.5e-4 |
+| ResNet-18 (unit BN) | AdamW, 1e-3 | SGD, 0.1 | SGD, 0.1 | SGD, 0.1 |
+
+On DTD, CUB-200, and Flowers-102 the reference selects the recipe of TwistNet-18, so its runs there are the component runs of `twistnet18_nobranch`; its FMD runs are in `results/runs_controls.csv`.
 
 ### Component analysis
 
@@ -69,6 +75,8 @@ Each variant changes one component of TwistNet-18 and is trained with TwistNet-1
 | Learned mixing, 1x1 convolution | 11.60M | 47.8 ± 1.8 | 45.2 ± 3.9 | 65.4 ± 0.7 | 63.0 ± 0.7 | 55.35 |
 | Same position (identity) | 11.59M | 48.1 ± 2.0 | 45.9 ± 4.5 | 65.4 ± 0.7 | 63.5 ± 0.8 | 55.72 |
 | Frozen one-pixel shift | 11.59M | 49.1 ± 1.7 | 45.5 ± 3.8 | 65.0 ± 0.6 | 63.0 ± 0.8 | 55.64 |
+| Directional kernels, default projection | 11.59M | – | – | – | 63.1 ± 0.8 | – |
+| Default kernels, projection at std 0.01 | 11.59M | – | – | – | 64.8 ± 0.8 | – |
 | Directional kernels, small projection | 11.59M | 49.2 ± 1.7 | 45.6 ± 3.7 | 65.7 ± 0.6 | 65.3 ± 0.7 | 56.44 |
 | Without AIS | 11.53M | 47.2 ± 1.9 | 45.4 ± 4.3 | 65.3 ± 0.7 | 63.1 ± 0.8 | 55.24 |
 | Without branch (backbone only) | 11.20M | 48.5 ± 1.9 | 44.9 ± 3.4 | 64.9 ± 0.6 | 63.1 ± 0.7 | 55.36 |
@@ -79,6 +87,8 @@ Each variant changes one component of TwistNet-18 and is trained with TwistNet-1
 
 Each gray point is one run: the test accuracy of the variant minus that of TwistNet-18 on the same partition with the same seed. Horizontal bars show 95% confidence intervals.
 
+The two single-change variants are trained on Flowers-102, where the directional variant differs from TwistNet-18. Directional kernels alone change the accuracy by -0.23 ± 1.79 points; the small projection alone raises it by 1.49 ± 1.78 points. After Holm adjustment over the 30 comparisons of the component analysis, no difference is significant. The additive pairing is equivalent to the product within one point (90% interval -0.97 to 0.97).
+
 | Variant | Model name |
 |---|---|
 | TwistNet-18 | `twistnet18` |
@@ -86,6 +96,8 @@ Each gray point is one run: the test accuracy of the variant minus that of Twist
 | Learned mixing, 1x1 conv + BN + ReLU from [z; z~] to the 36 pair channels | `twistnet18_mix1x1` |
 | Same position (no displacement) | `twistnet18_identity` |
 | Frozen one-pixel shift in direction theta_k | `twistnet18_frozenshift` |
+| Directional kernels (Eq. 3), default projection | `twistnet18_dirkernel` |
+| Default kernels, projection with std 0.01 | `twistnet18_smallproj` |
 | Directional kernels (Eq. 3) and projection with std 0.01 | `twistnet18_directional` |
 | Without AIS | `twistnet18_noais` |
 | Without branch (backbone of TwistNet-18) | `twistnet18_nobranch` |
@@ -151,6 +163,15 @@ python scripts/run_sweeps.py components --data $DATA
 python scripts/make_tables.py --runs runs --out results/tables --csv-out results/runs.csv --markdown
 ```
 
+Controls (69 runs): the reference ResNet-18 with unit batch-normalization scales on the six-recipe grid (24 tuning runs, which bring the tuning to 216 runs over nine configurations, and 15 FMD runs at its selected recipe), and the two initialization variants on Flowers-102 (30 runs). The variants need the model names `twistnet18_dirkernel` and `twistnet18_smallproj` of `models.py`.
+
+```bash
+python scripts/run_controls.py tune --data $DATA
+python scripts/run_controls.py select          # writes configs/selected_recipes_unitbn.yaml
+python scripts/run_controls.py main --data $DATA
+python scripts/run_controls.py components --data flowers102=data/flowers102
+```
+
 A single run:
 
 ```bash
@@ -166,6 +187,10 @@ Paired differences with 95% confidence intervals that account for repeated seeds
     python scripts/paired_stats.py results/runs.csv results/paired_stats.json
     python scripts/make_figures.py results/runs.csv results/paired_stats.json results/figures
 
+The p-values are adjusted by Holm's procedure within each table, separately for single-benchmark and averaged differences. Two models are called equivalent when the 90% confidence interval of their difference lies within ±1 point (two one-sided tests). These statistics, the rows of the reference and of the initialization variants, and the comparisons on test images not used by the recipe selection (DTD split 1; FMD without the partition whose test set is the tuning validation set) are computed by:
+
+    python scripts/control_stats.py results/runs.csv results/runs_controls.csv scripts/paired_stats.py results/control_stats.json
+
 ## Repository layout
 
 | Path | Content |
@@ -176,6 +201,9 @@ Paired differences with 95% confidence intervals that account for repeated seeds
 | `configs/` | the six recipes and the selected recipe per model and benchmark |
 | `scripts/run_sweeps.py` | tuning, main and component sweeps |
 | `scripts/make_tables.py` | all tables from the per-run results |
+| `scripts/paired_stats.py`, `scripts/make_figures.py` | confidence intervals of paired differences, Figs. 4 and 5 |
+| `scripts/run_controls.py` | tuned unit-BN reference and initialization variants |
+| `scripts/control_stats.py` | adjusted p-values, equivalence tests, statistics of the controls |
 | `scripts/export_splits.py` | FMD and CUB-200 partition lists |
 | `results/` | per-run results and generated tables ([results/README.md](results/README.md)) |
 | `splits/` | FMD and CUB-200 partition lists |

@@ -1,0 +1,7 @@
+# Selected recipe of ResNet-18 with unit batch-normalization scales (twistnet18_nobranch),
+# same rule as configs/selected_recipes.yaml. Written by scripts/run_controls.py select.
+twistnet18_nobranch:
+  dtd: adamw_lr1e-3
+  fmd: sgd_lr0.1
+  cub200: sgd_lr0.1
+  flowers102: sgd_lr0.1
